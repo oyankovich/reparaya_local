@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\ClienteIncidenciaController;
+use App\Http\Controllers\GestoraController;
 use App\Http\Controllers\TecnicoIncidenciaController;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
@@ -40,5 +41,6 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
 
 // Rutas Empresa Gestora B2B (Persona 3)
 Route::middleware(['auth', 'role:gestora'])->prefix('gestora')->name('gestora.')->group(function () {
-    Route::get('/', fn() => 'Panel Empresa Gestora B2B - Sesión iniciada como ' . Auth::user()->nombre)->name('dashboard');
+    Route::get('/', [GestoraController::class, 'dashboard'])->name('dashboard');
+    Route::get('/comunidades', [GestoraController::class, 'comunidades'])->name('comunidades');
 });
