@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Admin\EspecialidadController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\ClienteIncidenciaController;
 use App\Http\Controllers\TecnicoIncidenciaController;
@@ -35,7 +36,15 @@ Route::middleware(['auth', 'role:tecnico'])->prefix('tecnico')->name('tecnico.')
 
 // Rutas Administrador (Persona 2)
 Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->group(function () {
-    Route::get('/', fn() => 'Panel Administrador - Sesión iniciada como ' . Auth::user()->nombre)->name('dashboard');
+    //Portada del panel de administración, solo muestra una vista y que no necesita el controlador
+    Route::view('/', 'admin.dashboard')->name('dashboard');
+
+    //CRUD maestro de tipos de servicios y precios base.
+    //El Route::resource genera automáticamente las rutas REST
+    //Indicamos que el parámetro se llame 'especialidad'.
+    Route::resource('especialidades', EspecialidadController::class)
+        ->except(['show']) // Excluye la ruta 'show' para especialidades
+        ->parameters(['especialidades' => 'especialidad']); // Define el parámetro de ruta para especialidades
 });
 
 // Rutas Empresa Gestora B2B (Persona 3)
