@@ -43,4 +43,9 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
 Route::middleware(['auth', 'role:gestora'])->prefix('gestora')->name('gestora.')->group(function () {
     Route::get('/', [GestoraController::class, 'dashboard'])->name('dashboard');
     Route::get('/comunidades', [GestoraController::class, 'comunidades'])->name('comunidades');
+    Route::get('/incidencias', [GestoraController::class, 'incidencias'])->name('incidencias.index');
+    Route::get('/incidencias/crear', [GestoraController::class, 'crearIncidencia'])->name('incidencias.create');
+    Route::post('/incidencias', [GestoraController::class, 'guardarIncidencia'])->name('incidencias.store');
+    Route::get('/incidencias/{incidencia}', [GestoraController::class, 'verIncidencia'])->name('incidencias.show');
+    Route::patch('/incidencias/{incidencia}/cancelar', [GestoraController::class, 'cancelarIncidencia'])->name('incidencias.cancelar');
 });
