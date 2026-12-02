@@ -2,9 +2,10 @@
 @section('title', 'Panel de administración - ReparaYa')
 @section('content')
     <h2>Panel de administración</h2>
-    <p>¡Hola, {{ Auth::user()->nombre }}! Bienvenido al panel de administración de ReparaYa.</p>
+    <p>Hola, {{ Auth::user()->nombre }}. Elige una sección:</p>
 
     <ul>
-        <li><a href="{{ route('admin.especialidades.index') }}">Tipos de servicios y precios base</a></li>
+        <li><a href="{{ route('admin.tecnicos.index') }}">Gestionar técnicos</a></li>
+        <li><a href="{{ route('admin.especialidades.index') }}">Gestionar servicios</a></li>
     </ul>
 @endsection
