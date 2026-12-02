@@ -1,0 +1,155 @@
+<?php
+
+namespace App\Http\Controllers\Admin;
+
+use App\Http\Controllers\Controller;
+use App\Models\Especialidad;
+use App\Models\HistorialEstado;
+use App\Models\Incidencia;
+use App\Models\Tecnico;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\Rule;
+
+/**
+ * Panel de incidencias del administrador.
+ * Cada cambio de estado queda en historial_estado
+ */
+class IncidenciaController extends Controller {
+
+    private const ESTADOS = ['Pendiente', 'Asignada', 'En curso', 'Finalizada', 'Cancelada'];
+    private const ESTADOS_MODIFICABLES = ['Pendiente', 'Asignada'];
+
+    //GET /admin/incidencias?estado=...
+    public function index(Request $request) {
+
+        //Los filtros llegan por la URL a través de un formulario GET;
+        //Si alguno no es válido, vuelve con el error
+        $filtros = $request->validate([
+            'estado' => ['nullable', Rule::in(self::ESTADOS)],
+            'especialidad_id' => ['nullable', 'integer'],
+            'fecha' => ['nullable', 'date'],
+        ]);
+
+        $incidencias =Incidencia::with(['cliente', 'especialidad', 'zona', 'tecnico', 'comunidad'])
+            ->when($filtros['estado'] ?? null, fn ($consulta, $estado) => $consulta->where('estado', $estado))
+            ->when($filtros['especialidad_id'] ?? null, fn ($consulta, $id) => $consulta->where('especialidad_id', $id))
+            ->when($filtros['fecha'] ?? null, fn ($consulta, $fecha) => $consulta->whereDate('fecha_servicio', $fecha))
+            ->orderByDesc('fecha_servicio')
+            ->get();
+        
+        return view('admin.incidencias.index', [
+            'incidencias' => $incidencias,
+            'estados' => self::ESTADOS,
+            'especialidades' => Especialidad::orderBy('nombre_especialidad')->get(),    
+        ]);
+    }
+
+    //GET /admin/incidencias/{incidencia}
+    public function show(Incidencia $incidencia) {
+
+        $incidencia->load(['cliente', 'especialidad', 'zona', 'tecnico', 'comunidad.empresaGestora', 'comision']);
+
+        $historial = $incidencia->historialEstados()
+            ->with('usuario')
+            ->orderBy('fecha_cambio')
+            ->get();
+
+        $tecnicos = Tecnico::where('especialidad_id', $incidencia->especialidad_id)
+            ->withCount(['incidencias as incidencias_activas_count' => fn ($consulta) => $consulta->whereIn('estado', ['Asignada', 'En curso'])])
+            ->orderBy('nombre_completo')
+            ->get();
+
+        return view('admin.incidencias.show', [
+            'incidencia' => $incidencia,
+            'historial' => $historial,
+            'tecnicos' => $tecnicos,
+            'modificable' => in_array($incidencia->estado, self::ESTADOS_MODIFICABLES)
+        ]);
+    }
+
+    //PATCH /admin/incidencias/{incidencia}/asignar
+    public function asignar(Request $request, Incidencia $incidencia) {
+
+        if (!in_array($incidencia->estado, self::ESTADOS_MODIFICABLES)) {
+            return back()->with('error', 'Solo se puede asignar técnico a incidencias en estado Pendiente o Asignada.');
+        }
+
+        //Aseguramos que el técnico exista y sea de la especialidad de la incidencia
+        $datos = $request->validate([
+            'tecnico_id' => [
+                'required',
+                Rule::exists('tecnicos', 'id')->where('especialidad_id', $incidencia->especialidad_id),
+            ],
+        ], [
+            'tecnico_id.required' => 'Elige un técnico.',
+            'tecnico_id.exists' => 'El técnico elegido no es de la especialidad de esta incidencia.',
+        ]);
+
+        if ($incidencia->tecnico_id == $datos['tecnico_id']) {
+            return back()->with('error', 'La incidencia ya está asignada a ese técnico.');
+        }
+
+        $nuevo = Tecnico::find($datos['tecnico_id']);
+        $anterior = $incidencia->tecnico;
+
+        DB::transaction(function () use ($incidencia, $nuevo, $anterior) {
+            $estadoAnterior = $incidencia->estado;
+
+            $incidencia->update([
+                'tecnico_id' => $nuevo->id,
+                'estado' => 'Asignada',
+            ]);
+
+            HistorialEstado::create([
+                'incidencia_id' => $incidencia->id,
+                'estado_anterior' => $estadoAnterior,
+                'estado_nuevo' => 'Asignada',
+                'usuario_id' => Auth::id(),
+                'fecha_cambio' => now(),
+                'observaciones' => $anterior
+                    ? "Reasignada de {$anterior->nombre_completo} a {$nuevo->nombre_completo} por el administrador."
+                    : "Asignada a {$nuevo->nombre_completo} por el administrador.",
+            ]);
+
+            $nuevo->actualizarDisponibilidad();
+            $anterior?->actualizarDisponibilidad();
+        });
+
+        return redirect()->route('admin.incidencias.show', $incidencia)
+            ->with('success', "Incidencia {$incidencia->localizador} asignada a {$nuevo->nombre_completo}.");
+    }
+
+    //PATCH /admin/incidencia/{incidencia}/cancelar
+    //A diferencia del cliente y la gestora, el admin no tiene el límite de 48h
+    public function cancelar(Request $request, Incidencia $incidencia) {
+        
+        if (!in_array($incidencia->estado, self::ESTADOS_MODIFICABLES)) {
+        return back()->with('error', 'Solo se puede cancelar incidencias en estado Pendiente o Asignada.');
+        }
+
+        $datos = $request->validate([
+            'motivo' => ['nullable', 'string', 'max:255'],
+        ]);
+
+        DB::transaction(function () use ($incidencia, $datos) {
+            $estadoAnterior = $incidencia->estado;
+            $incidencia->update(['estado' => 'Cancelada']);
+
+            HistorialEstado::create([
+                'incidencia_id' => $incidencia->id,
+                'estado_anterior' => $estadoAnterior,
+                'estado_nuevo' => 'Cancelada',
+                'usuario_id' => Auth::id(),
+                'fecha_cambio' => now(),
+                'observaciones' => $datos['motivo'] ?? 'Incidencia cancelada por el administrador.',
+            ]);
+
+            $incidencia->tecnico?->actualizarDisponibilidad();
+        });
+
+        return redirect()->route('admin.incidencias.show', $incidencia)
+            ->with('success', "La incidencia {$incidencia->localizador} ha sido cancelada.");
+    }
+}

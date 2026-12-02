@@ -26,4 +26,11 @@ class Tecnico extends Model
     {
         return $this->hasMany(Incidencia::class, 'tecnico_id');
     }
+
+    //Actualiza el estado y se llama al asignar, reasignar y cancelar
+    public function actualizarDisponibilidad(): void {
+
+    $tieneActivas = $this->incidencias()->whereIn('estado', ['Asignada', 'En curso'])->exists();
+    $this->update(['disponible' => !$tieneActivas]);
+    }
 }
