@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\ClienteIncidenciaController;
+use App\Http\Controllers\PerfilController;
 use App\Http\Controllers\TecnicoIncidenciaController;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
@@ -16,6 +17,12 @@ Route::post('/login', [AuthController::class, 'login']);
 Route::get('/register', [AuthController::class, 'showRegister'])->name('register');
 Route::post('/register', [AuthController::class, 'register']);
 Route::post('/logout', [AuthController::class, 'logout'])->middleware('auth')->name('logout');
+
+// Mi perfil: cualquier usuario autenticado, sea cual sea su rol (CRUD 1)
+Route::middleware('auth')->group(function () {
+    Route::get('/perfil', [PerfilController::class, 'edit'])->name('perfil.edit');
+    Route::put('/perfil', [PerfilController::class, 'update'])->name('perfil.update');
+});
 
 // Rutas Cliente Particular
 Route::middleware(['auth', 'role:particular'])->prefix('cliente')->name('cliente.')->group(function () {

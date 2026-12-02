@@ -46,6 +46,7 @@
 
         <div class="nav-right">
             @auth
+                <a href="{{ route('perfil.edit') }}">Mi perfil</a>
                 <span>{{ Auth::user()->nombre }}</span>
                 <span class="badge-rol">{{ Auth::user()->rol }}</span>
                 <form action="{{ route('logout') }}" method="POST" style="margin:0;">
