@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Admin\TecnicoController;
 use App\Http\Controllers\Admin\EspecialidadController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\ClienteIncidenciaController;
@@ -45,6 +46,10 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
     Route::resource('especialidades', EspecialidadController::class)
         ->except(['show']) // Excluye la ruta 'show' para especialidades
         ->parameters(['especialidades' => 'especialidad']); // Define el parámetro de ruta para especialidades
+
+    //CRUD maestro de técnicos, con sus especialidades asociadas.
+    //El Route::resource genera automáticamente las rutas REST
+    Route::resource('tecnicos', TecnicoController::class)->except(['show']);
 });
 
 // Rutas Empresa Gestora B2B (Persona 3)
