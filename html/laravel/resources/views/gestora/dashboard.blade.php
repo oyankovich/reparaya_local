@@ -22,5 +22,6 @@
     <p style="margin-top: 25px;">
         <a class="btn" href="{{ route('gestora.comunidades') }}">Mis comunidades</a>
         <a class="btn" href="{{ route('gestora.incidencias.index') }}">Incidencias</a>
+        <a class="btn" href="{{ route('gestora.liquidaciones') }}">Liquidaciones</a>
     </p>
 @endsection

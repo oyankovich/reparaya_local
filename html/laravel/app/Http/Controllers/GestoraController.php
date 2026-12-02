@@ -202,4 +202,21 @@ class GestoraController extends Controller
         return redirect()->route('gestora.incidencias.show', $incidencia)
             ->with('success', "La incidencia {$incidencia->localizador} ha sido cancelada.");
     }
+        // Liquidaciones: servicios finalizados con comisión, agrupados por mes
+    public function liquidaciones()
+    {
+        $comisiones = $this->empresa()->comisiones()
+            // Por seguridad, solo comisiones de incidencias que estén Finalizadas
+            ->whereHas('incidencia', fn ($consulta) => $consulta->where('estado', 'Finalizada'))
+            ->with(['incidencia.comunidad', 'incidencia.especialidad'])
+            ->orderByDesc('fecha_generacion')
+            ->get();
+
+        // Agrupamos por el mes de finalización (la comisión se genera al finalizar)
+        $porMes = $comisiones->groupBy(fn ($comision) => $comision->fecha_generacion->format('Y-m'));
+
+        $totalGeneral = $comisiones->sum('importe_comision');
+
+        return view('gestora.liquidaciones', compact('porMes', 'totalGeneral'));
+    }
 }

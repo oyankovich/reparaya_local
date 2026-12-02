@@ -43,6 +43,7 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
 Route::middleware(['auth', 'role:gestora'])->prefix('gestora')->name('gestora.')->group(function () {
     Route::get('/', [GestoraController::class, 'dashboard'])->name('dashboard');
     Route::get('/comunidades', [GestoraController::class, 'comunidades'])->name('comunidades');
+    Route::get('/liquidaciones', [GestoraController::class, 'liquidaciones'])->name('liquidaciones');
     Route::get('/incidencias', [GestoraController::class, 'incidencias'])->name('incidencias.index');
     Route::get('/incidencias/crear', [GestoraController::class, 'crearIncidencia'])->name('incidencias.create');
     Route::post('/incidencias', [GestoraController::class, 'guardarIncidencia'])->name('incidencias.store');
