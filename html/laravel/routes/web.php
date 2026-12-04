@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Admin\TecnicoController;
 use App\Http\Controllers\Admin\EspecialidadController;
+use App\Http\Controllers\Admin\IncidenciaController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\ClienteIncidenciaController;
 use App\Http\Controllers\TecnicoIncidenciaController;
@@ -50,6 +51,13 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
     //CRUD maestro de técnicos, con sus especialidades asociadas.
     //El Route::resource genera automáticamente las rutas REST
     Route::resource('tecnicos', TecnicoController::class)->except(['show']);
+
+    //Panel de incidencias: listado con filtros y detalle
+    Route::resource('incidencias', IncidenciaController::class)->only(['index', 'show']);
+    //Acciones sobre las incidencias: se utiliza patch porque solo modifica una parte
+    Route::patch('incidencias/{incidencia}/asignar', [IncidenciaController::class, 'asignar'])->name('incidencias.asignar');
+    Route::patch('incidencias/{incidencia}/cancelar', [IncidenciaController::class, 'cancelar'])->name('incidencias.cancelar');
+
 });
 
 // Rutas Empresa Gestora B2B (Persona 3)

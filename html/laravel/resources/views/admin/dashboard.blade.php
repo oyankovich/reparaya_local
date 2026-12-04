@@ -7,5 +7,6 @@
     <ul>
         <li><a href="{{ route('admin.tecnicos.index') }}">Gestionar técnicos</a></li>
         <li><a href="{{ route('admin.especialidades.index') }}">Gestionar servicios</a></li>
+        <li><a href="{{ route('admin.incidencias.index') }}">Incidencias</a></li>
     </ul>
 @endsection
