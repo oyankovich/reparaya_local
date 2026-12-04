@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\ClienteIncidenciaController;
+use App\Http\Controllers\GestoraController;
 use App\Http\Controllers\PerfilController;
 use App\Http\Controllers\TecnicoIncidenciaController;
 use Illuminate\Support\Facades\Auth;
@@ -47,5 +48,12 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
 
 // Rutas Empresa Gestora B2B (Persona 3)
 Route::middleware(['auth', 'role:gestora'])->prefix('gestora')->name('gestora.')->group(function () {
-    Route::get('/', fn() => 'Panel Empresa Gestora B2B - Sesión iniciada como ' . Auth::user()->nombre)->name('dashboard');
+    Route::get('/', [GestoraController::class, 'dashboard'])->name('dashboard');
+    Route::get('/comunidades', [GestoraController::class, 'comunidades'])->name('comunidades');
+    Route::get('/liquidaciones', [GestoraController::class, 'liquidaciones'])->name('liquidaciones');
+    Route::get('/incidencias', [GestoraController::class, 'incidencias'])->name('incidencias.index');
+    Route::get('/incidencias/crear', [GestoraController::class, 'crearIncidencia'])->name('incidencias.create');
+    Route::post('/incidencias', [GestoraController::class, 'guardarIncidencia'])->name('incidencias.store');
+    Route::get('/incidencias/{incidencia}', [GestoraController::class, 'verIncidencia'])->name('incidencias.show');
+    Route::patch('/incidencias/{incidencia}/cancelar', [GestoraController::class, 'cancelarIncidencia'])->name('incidencias.cancelar');
 });
