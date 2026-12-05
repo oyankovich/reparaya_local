@@ -3,6 +3,8 @@
 @section('content')
     <h2>Incidencias</h2>
 
+    <p><a href="{{ route('admin.incidencias.create') }}" class="btn">+ Nuevo aviso</a></p>
+
     <form action="{{ route('admin.incidencias.index') }}" method="GET"
             style="display:flex; gap:10px; align-items:flex-end; flex-wrap:wrap; margin-bottom:10px;">
         <div class="form-group" style="margin:0; width:180px;">

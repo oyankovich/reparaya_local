@@ -30,6 +30,8 @@
 
     {{-- Asignar y cancelar solo mientras el trabajo no ha empezado --}}
     @if($modificable)
+        <p style="margin-top:15px"><a href="{{ route('admin.incidencias.edit', $incidencia) }}" class="btn">Modificar aviso</a></p>
+
         <div style="display:flex; gap:20px; flex-wrap:wrap; margin-top:25px">
             <div style="flex:1; min-width:300px; padding:15px; border:1px solid #cbd5e1; border-radius:6px;">
                 <h3 style="margin-top:0">{{ $incidencia->tecnico ? 'Reasignar técnico' : 'Asignar técnico' }}</h3>

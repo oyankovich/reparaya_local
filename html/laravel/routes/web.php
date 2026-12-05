@@ -53,7 +53,7 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
     Route::resource('tecnicos', TecnicoController::class)->except(['show']);
 
     //Panel de incidencias: listado con filtros y detalle
-    Route::resource('incidencias', IncidenciaController::class)->only(['index', 'show']);
+    Route::resource('incidencias', IncidenciaController::class)->except(['destroy']);
     //Acciones sobre las incidencias: se utiliza patch porque solo modifica una parte
     Route::patch('incidencias/{incidencia}/asignar', [IncidenciaController::class, 'asignar'])->name('incidencias.asignar');
     Route::patch('incidencias/{incidencia}/cancelar', [IncidenciaController::class, 'cancelar'])->name('incidencias.cancelar');
