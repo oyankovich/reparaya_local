@@ -73,6 +73,36 @@ class IncidenciaController extends Controller {
         ]);
     }
 
+    //GET /admin/calendario?tecnico_id=...
+    //Calendario diario, semanal y mensual con FullCAlender
+    //El Controlador prepara los "eventos" y las vistas se lo pasa a FullCalendar en JSON
+    public function calendario(Request $request) {
+
+        $filtros = $request->validate([
+            'tecnico_id' => ['nullable', 'integer'],
+        ]);
+
+        //Las cancelaciones no se muestran
+        $incidencias = Incidencia::with(['especialidad', 'tecnico'])
+            ->where('estado', '!=', 'Cancelada')
+            ->when($filtros['tecnico_id'] ?? null, fn ($consulta, $id) => $consulta->where('tecnico_id', $id))
+            ->get();
+
+        //Cada incidencia se convierte en un evento con el formato que espera FullCalendar
+        $eventos = $incidencias->map(fn ($incidencia) => [
+            'title' => $incidencia->localizador . ' · ' . $incidencia->especialidad->nombre_especialidad . ' · ' . ($incidencia->tecnico->nombre_completo ?? 'Sin asignar'),
+            'start' => $incidencia->fecha_servicio->format('Y-m-d\TH:i'),
+            'color' => $incidencia->tipo_urgencia === 'Urgente' ? '#dc3545' : '#0d6efd',
+            'url' => route('admin.incidencias.show', $incidencia),
+        ]);
+
+        return view('admin.calendario', [
+            'eventos' => $eventos,
+            'tecnicos' => Tecnico::orderBy('nombre_completo')->get(),
+        ]);
+    }
+
+
     //GET /admin/incidencias/create
     public function create() {
         //Creamos un modelo vacio para que el _form funcione igual en el alta y en la edición

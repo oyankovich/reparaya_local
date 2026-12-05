@@ -58,6 +58,9 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
     Route::patch('incidencias/{incidencia}/asignar', [IncidenciaController::class, 'asignar'])->name('incidencias.asignar');
     Route::patch('incidencias/{incidencia}/cancelar', [IncidenciaController::class, 'cancelar'])->name('incidencias.cancelar');
 
+    //CAlendario diario, semanal, mensual de las incidencias
+    Route::get('calendario', [IncidenciaController::class, 'calendario'])->name('calendario');
+
 });
 
 // Rutas Empresa Gestora B2B (Persona 3)
