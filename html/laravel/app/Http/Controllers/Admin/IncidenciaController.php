@@ -3,13 +3,17 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\IncidenciaRequest;
 use App\Models\Especialidad;
 use App\Models\HistorialEstado;
 use App\Models\Incidencia;
 use App\Models\Tecnico;
+use App\Models\Usuario;
+use App\Models\Zona;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 
 /**
@@ -67,6 +71,113 @@ class IncidenciaController extends Controller {
             'tecnicos' => $tecnicos,
             'modificable' => in_array($incidencia->estado, self::ESTADOS_MODIFICABLES)
         ]);
+    }
+
+    //GET /admin/incidencias/create
+    public function create() {
+        //Creamos un modelo vacio para que el _form funcione igual en el alta y en la edición
+        return view('admin.incidencias.create', $this->datosFormulario() + ['incidencia' => new Incidencia()]);
+    }
+
+    //POST /admin/incidencias
+    public function store(IncidenciaRequest $request) {
+
+        $datos = $request->validated();
+        $incidencia = DB::transaction(function () use ($datos) {
+            do {
+                $localizador = 'REP-' . strtoupper(str::random(8));
+            } while (Incidencia::where('localizador', $localizador)->exists());
+
+            $incidencia = Incidencia::create($datos + [
+                'localizador' => $localizador,
+                'estado' => 'Pendiente',
+            ]);
+
+            HistorialEstado::create([
+                'incidencia_id' => $incidencia->id,
+                'estado_anterior' => null,
+                'estado_nuevo' => 'Pendiente',
+                'usuario_id' => Auth::id(),
+                'fecha_cambio' => now(),
+                'observaciones' => 'Aviso creado por el administrador en nombre del cliente',
+            ]);
+
+            return $incidencia;
+        });
+
+        return redirect()->route('admin.incidencias.show', $incidencia)->with('success', "Aviso {$incidencia->localizador} creado en estado Pendiente.");
+    }
+
+    //GET /admin/incidencias/{incidencia}/edit
+    public function edit(Incidencia $incidencia) {
+
+        if (!in_array($incidencia->estado, self::ESTADOS_MODIFICABLES)) {
+            return redirect()->route('admin.incidencias.show', $incidencia)->with('error', 'Solo se pueden modificar avisos en estado de Pendiente o Asignada');
+        }
+
+        return view('admin.incidencias.edit', $this->datosFormulario() + ['incidencia' => $incidencia]);
+    }
+
+    //PUT /admin/incidencias({incidencia}
+    public function update(IncidenciaRequest $request, Incidencia $incidencia) {
+
+        if (!in_array($incidencia->estado, self::ESTADOS_MODIFICABLES)) {
+            return redirect()->route('admin.incidencias.show', $incidencia)->with('error', 'Solo se pueden modificar avisos en estado Pendiente o Asignada. ');
+        }
+        
+        $incidencia->fill($request->validated());
+
+        if (!$incidencia->isDirty()) {
+            return redirect()->route('admin.incidencias.show', $incidencia)->with('success', 'No se ha cambiado ningún dato.');
+        }
+
+        //Si se cambia el servicio y tenía técnico, ese técnico ya no vale al ser de otra especialidad.
+        $tecnicoQuitado = null;
+        if ($incidencia->isDirty('especialidad_id') && $incidencia->tecnico_id) {
+            $tecnicoQuitado = $incidencia->tecnico;
+            $incidencia->tecnico_id = null;
+            $incidencia->estado = 'Pendiente';
+        }
+
+        $nombres = [
+            'especialidad_id' => 'servicio', 'zona_id' => 'zona', 'direccion' => 'dirección', 'descripcion' => 'descripción', 'fecha_servicio' => 'fecha del servicio', 'tipo_urgencia' => 'urgencia',
+        ];
+        $cambiados = collect(array_keys($incidencia->getDirty()))
+            ->filter(fn ($campo) => isset($nombres[$campo]))
+            ->map(fn ($campo) => $nombres[$campo])
+            ->implode(', ');
+
+        DB::transaction(function () use ($incidencia, $tecnicoQuitado, $cambiados) {
+
+            $estadoAnterior = $incidencia->getOriginal('estado');
+            $incidencia->save();
+            $observaciones = "Datos modificados por el administrador: {$cambiados}.";
+            if ($tecnicoQuitado) {
+                $observaciones .= " Al cambiar el servicio se quita a {$tecnicoQuitado->nombre_completo}.";
+            }
+
+            HistorialEstado::create([
+                'incidencia_id' => $incidencia->id,
+                'estado_anterior' => $estadoAnterior,
+                'estado_nuevo' => $incidencia->estado,
+                'usuario_id' => Auth::id(),
+                'fecha_cambio' => now(),
+                'observaciones' => $observaciones,
+            ]);
+
+            $tecnicoQuitado?->actualizarDisponibilidad();
+        });
+
+        return redirect()->route('admin.incidencias.show', $incidencia)->with('success', "Aviso {$incidencia->localizador} modificado");
+    }
+
+    //Listas para los desplegables del formulario de create y edit
+    private function datosFormulario(): array {
+        return [
+            'clientes' => Usuario::where('rol', 'particular')->orderBy('nombre')->get(),
+            'especialidades' => Especialidad::orderBy('nombre_especialidad')->get(),
+            'zonas' => Zona::orderBy('nombre')->get(),
+        ];
     }
 
     //PATCH /admin/incidencias/{incidencia}/asignar
