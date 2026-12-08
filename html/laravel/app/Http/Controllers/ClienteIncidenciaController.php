@@ -45,13 +45,17 @@ class ClienteIncidenciaController extends Controller
 
         // Regla de negocio migrada del Producto 2: antelación mínima según urgencia
         $fechaServicio = Carbon::parse($datos['fecha_servicio']);
-        $horasMinimas = $datos['tipo_urgencia'] === 'Urgente' ? 2 : 24;
 
-        if ($fechaServicio->lt(now()->addHours($horasMinimas))) {
+        //Estándar: al mneos 48 h de antelación. Urgente: basta con que sea en el futuro.
+        if($fechaServicio->isPast()) {
             return back()
-                ->withErrors([
-                    'fecha_servicio' => "Para una incidencia {$datos['tipo_urgencia']}, la fecha de servicio debe tener al menos {$horasMinimas} horas de antelación.",
-                ])
+            ->withErrors(['fecha_servicio' => "La fecha del servicio tiene que ser futura.",])
+            ->withInput();
+        }
+
+        if ($datos['tipo_urgencia'] === 'Estándar' && $fechaServicio->lt(now()->addHours(48))) {
+            return back()
+                ->withErrors(['fecha_servicio' => 'Los avisos Estándar necesitan al menos 48 horas de antelación. Para antes, márcalo como Urgente.'])
                 ->withInput();
         }
 
@@ -113,6 +117,10 @@ class ClienteIncidenciaController extends Controller
 
         if (!in_array($incidencia->estado, ['Pendiente', 'Asignada'])) {
             return back()->with('error', 'Solo se pueden cancelar incidencias en estado Pendiente o Asignada.');
+        }
+
+        if ($incidencia->fecha_servicio->lt(now()->addHours(48))) {
+            return back()->with('error', 'No se puede cancelar si faltan menos de 48 horas para el servicio.');
         }
 
         DB::transaction(function () use ($incidencia) {
