@@ -1,5 +1,8 @@
 <?php
 
+use App\Http\Controllers\Admin\ZonaController;
+use App\Http\Controllers\Admin\ComunidadController;
+use App\Http\Controllers\Admin\EmpresaGestoraController;
 use App\Http\Controllers\Admin\TecnicoController;
 use App\Http\Controllers\Admin\EspecialidadController;
 use App\Http\Controllers\Admin\IncidenciaController;
@@ -58,8 +61,13 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
     Route::patch('incidencias/{incidencia}/asignar', [IncidenciaController::class, 'asignar'])->name('incidencias.asignar');
     Route::patch('incidencias/{incidencia}/cancelar', [IncidenciaController::class, 'cancelar'])->name('incidencias.cancelar');
 
-    //CAlendario diario, semanal, mensual de las incidencias
+    //Calendario diario, semanal, mensual de las incidencias
     Route::get('calendario', [IncidenciaController::class, 'calendario'])->name('calendario');
+
+    //CRUD de zonas y comunidades
+    Route::resource('zonas', ZonaController::class)->except(['show']);
+    Route::resource('comunidades', ComunidadController::class)->except(['show'])->parameters(['comunidades' => 'comunidad']);
+    Route::resource('gestoras', EmpresaGestoraController::class)->except(['show']);
 
 });
 
