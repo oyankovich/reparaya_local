@@ -205,9 +205,7 @@ class GestoraController extends Controller
         // Liquidaciones: servicios finalizados con comisión, agrupados por mes
     public function liquidaciones()
     {
-        $comisiones = $this->empresa()->comisiones()
-            // Por seguridad, solo comisiones de incidencias que estén Finalizadas
-            ->whereHas('incidencia', fn ($consulta) => $consulta->where('estado', 'Finalizada'))
+        $comisiones = $this->empresa()->comisionesFinalizadas()
             ->with(['incidencia.comunidad', 'incidencia.especialidad'])
             ->orderByDesc('fecha_generacion')
             ->get();

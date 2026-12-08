@@ -12,5 +12,6 @@
         <li><a href="{{ route('admin.zonas.index') }}">Zonas</a></li>
         <li><a href="{{ route('admin.comunidades.index') }}">Comunidades</a></li>
         <li><a href="{{ route('admin.gestoras.index') }}">Empresas gestoras</a></li>
+        <li><a href="{{ route('admin.liquidaciones.index') }}">Liquidaciones</a></li>
     </ul>
 @endsection

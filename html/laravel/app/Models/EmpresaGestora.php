@@ -32,4 +32,12 @@ class EmpresaGestora extends Model
     {
         return $this->hasMany(Comision::class, 'empresa_gestora_id');
     }
+    // Comisiones de servicios Finalizados. La usan el panel del admin y el de la gestora,
+    // así los importes de las liquidaciones coinciden siempre en los dos sitios
+    public function comisionesFinalizadas(): HasMany
+    {
+        return $this->comisiones()
+            ->whereHas('incidencia', fn ($consulta) => $consulta->where('estado', 'Finalizada'));
+    }
+    
 }

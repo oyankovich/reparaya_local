@@ -6,6 +6,7 @@ use App\Http\Controllers\Admin\EmpresaGestoraController;
 use App\Http\Controllers\Admin\TecnicoController;
 use App\Http\Controllers\Admin\EspecialidadController;
 use App\Http\Controllers\Admin\IncidenciaController;
+use App\Http\Controllers\Admin\LiquidacionController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\ClienteIncidenciaController;
 use App\Http\Controllers\GestoraController;
@@ -76,6 +77,9 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
     Route::resource('zonas', ZonaController::class)->except(['show']);
     Route::resource('comunidades', ComunidadController::class)->except(['show'])->parameters(['comunidades' => 'comunidad']);
     Route::resource('gestoras', EmpresaGestoraController::class)->except(['show']);
+    
+    //Liquidaciones: servicios finalizados de cada gestora y total a liquidar por mes
+    Route::get('liquidaciones', [LiquidacionController::class, 'index'])->name('liquidaciones.index');
 
 });
 
