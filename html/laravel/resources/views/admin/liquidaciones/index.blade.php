@@ -60,7 +60,7 @@
         @endforelse
 
         @if($porMes->isNotEmpty())
-            <p style="margin-top: 25px;"><strong>Total a liquidar: {{ number_format($totalGeneral, 2, ',', '.') }} €</strong></p>
+            <p style="margin-top: 25px;"><strong>Total acumulado: {{ number_format($totalGeneral, 2, ',', '.') }} €</strong></p>
         @endif
     @endif
 
