@@ -66,8 +66,9 @@
                     <select id="estado" name="estado" required>
                         @if($incidencia->estado === 'Asignada')
                             <option value="En curso">En curso (técnico desplazado / trabajando)</option>
+                        @else
+                            <option value="Finalizada">Finalizada (trabajo completado)</option>
                         @endif
-                        <option value="Finalizada">Finalizada (trabajo completado)</option>
                     </select>
                 </div>
 

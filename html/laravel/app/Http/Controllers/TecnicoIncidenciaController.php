@@ -71,6 +71,10 @@ class TecnicoIncidenciaController extends Controller
             return back()->with('error', 'La incidencia ya se encuentra en estado En curso.');
         }
 
+        if ($incidencia->estado === 'Asignada' && $datos['estado'] === 'Finalizada') {
+            return back()->with('error', 'Antes de finalizarla, la incidencia tiene que pasar a En Curso');
+        }
+
         $comisionGenerada = false;
 
         DB::transaction(function () use ($incidencia, $tecnico, $datos, &$comisionGenerada) {

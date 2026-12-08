@@ -1,5 +1,11 @@
 <?php
 
+use App\Http\Controllers\Admin\ZonaController;
+use App\Http\Controllers\Admin\ComunidadController;
+use App\Http\Controllers\Admin\EmpresaGestoraController;
+use App\Http\Controllers\Admin\TecnicoController;
+use App\Http\Controllers\Admin\EspecialidadController;
+use App\Http\Controllers\Admin\IncidenciaController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\ClienteIncidenciaController;
 use App\Http\Controllers\GestoraController;
@@ -43,7 +49,34 @@ Route::middleware(['auth', 'role:tecnico'])->prefix('tecnico')->name('tecnico.')
 
 // Rutas Administrador (Persona 2)
 Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->group(function () {
-    Route::get('/', fn() => 'Panel Administrador - Sesión iniciada como ' . Auth::user()->nombre)->name('dashboard');
+    //Portada del panel de administración, solo muestra una vista y que no necesita el controlador
+    Route::view('/', 'admin.dashboard')->name('dashboard');
+
+    //CRUD maestro de tipos de servicios y precios base.
+    //El Route::resource genera automáticamente las rutas REST
+    //Indicamos que el parámetro se llame 'especialidad'.
+    Route::resource('especialidades', EspecialidadController::class)
+        ->except(['show']) // Excluye la ruta 'show' para especialidades
+        ->parameters(['especialidades' => 'especialidad']); // Define el parámetro de ruta para especialidades
+
+    //CRUD maestro de técnicos, con sus especialidades asociadas.
+    //El Route::resource genera automáticamente las rutas REST
+    Route::resource('tecnicos', TecnicoController::class)->except(['show']);
+
+    //Panel de incidencias: listado con filtros y detalle
+    Route::resource('incidencias', IncidenciaController::class)->except(['destroy']);
+    //Acciones sobre las incidencias: se utiliza patch porque solo modifica una parte
+    Route::patch('incidencias/{incidencia}/asignar', [IncidenciaController::class, 'asignar'])->name('incidencias.asignar');
+    Route::patch('incidencias/{incidencia}/cancelar', [IncidenciaController::class, 'cancelar'])->name('incidencias.cancelar');
+
+    //Calendario diario, semanal, mensual de las incidencias
+    Route::get('calendario', [IncidenciaController::class, 'calendario'])->name('calendario');
+
+    //CRUD de zonas y comunidades
+    Route::resource('zonas', ZonaController::class)->except(['show']);
+    Route::resource('comunidades', ComunidadController::class)->except(['show'])->parameters(['comunidades' => 'comunidad']);
+    Route::resource('gestoras', EmpresaGestoraController::class)->except(['show']);
+
 });
 
 // Rutas Empresa Gestora B2B (Persona 3)

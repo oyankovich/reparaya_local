@@ -5,7 +5,7 @@
 @section('content')
     <h2>Registrar Nueva Incidencia</h2>
     <p style="color: #475569; font-size: 14px;">
-        Recuerda: los servicios de tipo <strong>Estándar</strong> requieren al menos 24 horas de antelación y los de tipo <strong>Urgente</strong> al menos 2 horas.
+        Recuerda: los servicios de tipo <strong>Estándar</strong> requieren al menos 48 horas de antelación y los de tipo <strong>Urgente</strong> para cualquier momento.
     </p>
 
     <form action="{{ route('cliente.incidencias.store') }}" method="POST" style="max-width: 600px;">
@@ -38,8 +38,8 @@
         <div class="form-group">
             <label for="tipo_urgencia">Tipo de urgencia</label>
             <select id="tipo_urgencia" name="tipo_urgencia" required>
-                <option value="Estándar" {{ old('tipo_urgencia') === 'Estándar' ? 'selected' : '' }}>Estándar (mínimo 24h de antelación)</option>
-                <option value="Urgente" {{ old('tipo_urgencia') === 'Urgente' ? 'selected' : '' }}>Urgente (mínimo 2h de antelación)</option>
+                <option value="Estándar" {{ old('tipo_urgencia') === 'Estándar' ? 'selected' : '' }}>Estándar (mínimo 48h de antelación)</option>
+                <option value="Urgente" {{ old('tipo_urgencia') === 'Urgente' ? 'selected' : '' }}>Urgente (sin antelación mínima)</option>
             </select>
         </div>
 

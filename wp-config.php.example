@@ -39,14 +39,14 @@ define( 'DB_COLLATE', '' );
  *
  * @since 2.6.0
  */
-define( 'AUTH_KEY',         '!g-8s6o_o27QT$b: (qtMpK{DE]jLO<:tzkTFtF8Ykjet~s>Q@;@:00jM84e;PCN' );
-define( 'SECURE_AUTH_KEY',  'dmc)GccR>%mq]q*AVti+oZK:Q,]mHpZ*_`<i>Jbu4G0o@a1Vwo9{;gtG0wUC*wmm' );
-define( 'LOGGED_IN_KEY',    'rRvs3^P :GlnO1U{3iA88fJ;-5IM0:P Vj[_#t|Y`DX,QKTkS2b-_Z~==)C)m$y2' );
-define( 'NONCE_KEY',        '>#[4uBVsLb365e#UcI)8@9<%1e:kXxTPu4udjc/uKG#>Ex)&bHG[:`L Mmu`(QYk' );
-define( 'AUTH_SALT',        'V6#-~7p`K(z@.|)w+jYq$R#puzd9zA-ZJ]<eB}r dabo=.k~]oM-(G)J_7!T2wsz' );
-define( 'SECURE_AUTH_SALT', 'zBie%8RGiVD!pm:*4J~IeZ?!yAP8D|)@?r]w-/9 syTd=a+gLo+eZvUp}b>r$O?j' );
-define( 'LOGGED_IN_SALT',   'x|]s[r;Gk9_5q,=]BAb:2PniTICS6nvkKGrgCxv7bLKuzZO,DqheBQ7)9*@W|mOl' );
-define( 'NONCE_SALT',       'Sjy7`$-|&TNtQcCH?P:oFqH6JS+`R7P|&E@0%-ZxgN~5~ER)z38Ql3:C#@;=BZ~`' );
+define( 'AUTH_KEY',         'pon aquí tu frase única' );
+define( 'SECURE_AUTH_KEY',  'pon aquí tu frase única' );
+define( 'LOGGED_IN_KEY',    'pon aquí tu frase única' );
+define( 'NONCE_KEY',        'pon aquí tu frase única' );
+define( 'AUTH_SALT',        'pon aquí tu frase única' );
+define( 'SECURE_AUTH_SALT', 'pon aquí tu frase única' );
+define( 'LOGGED_IN_SALT',   'pon aquí tu frase única' );
+define( 'NONCE_SALT',       'pon aquí tu frase única' );
 
 /**#@-*/
 
