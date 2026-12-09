@@ -19,14 +19,19 @@
         <a href="{{ route('admin.calendario') }}" class="btn btn-secondary">Quitar filtro</a>
     </form>
 
-    <p>
-        <span style="color:#dc3545">()</span> Urgente &nbsp;
-        <span style="color:#0d6efd">()</span> Estándar &nbsp;
-    </p>
+    <div style="display:flex; flex-wrap:wrap; gap:16px; margin-bottom:15px; align-items:center;">
+        <strong>Servicios:</strong>
+        @foreach($especialidades as $especialidad)
+            <span style="display:inline-flex; align-items:center; gap:6px;">
+                <span style="width:12px; height:12px; border-radius:3px; background-color:{{ $especialidad->color }}; display:inline-block;"></span>
+                {{ $especialidad->nombre_especialidad }}
+            </span>
+        @endforeach
+    </div>
 
     <div id="calendario"></div>
 
-    <p style="margin-top:20px"><a href="{{ route('admin.dashboard')  }}"> Volver al panel</a></p>
+    <p style="margin-top:20px"><a href="{{ route('admin.dashboard') }}">Volver al panel</a></p>
 
     <script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.10/index.global.min.js"></script>
     <script>
