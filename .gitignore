@@ -1,5 +1,10 @@
 .env
 html/wordpress/wp-config.php
-html/wordpress/
+html/wordpress/*
+!html/wordpress/wp-content/
+html/wordpress/wp-content/*
+!html/wordpress/wp-content/themes/
+html/wordpress/wp-content/themes/*
+!html/wordpress/wp-content/themes/reparaya-grupo-4/
 #Este archivo se puede distribuir entre los miembros del equipo por otros medios (Drive, email,etc.)
 html/laravel_deploy.zip
