@@ -51,7 +51,7 @@
 					"name": "Cabecera de tabla"
 				},
 				{
-					"slug": "border",
+					"slug": "line",
 					"color": "#e2e8f0",
 					"name": "Borde suave"
 				},
@@ -61,7 +61,7 @@
 					"name": "Borde de campos"
 				},
 				{
-					"slug": "text",
+					"slug": "body",
 					"color": "#333333",
 					"name": "Texto principal"
 				},
@@ -129,7 +129,16 @@
 				{
 					"fontFamily": "'Montserrat', Arial, sans-serif",
 					"name": "Montserrat",
-					"slug": "montserrat"
+					"slug": "montserrat",
+					"fontFace": [
+						{
+							"fontFamily": "Montserrat",
+							"fontWeight": "400 800",
+							"fontStyle": "normal",
+							"fontDisplay": "swap",
+							"src": [ "file:./assets/fonts/montserrat-latin.woff2" ]
+						}
+					]
 				},
 				{
 					"fontFamily": "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen-Sans, Ubuntu, Cantarell, 'Helvetica Neue', sans-serif",
@@ -169,7 +178,7 @@
 	"styles": {
 		"color": {
 			"background": "var:preset|color|background",
-			"text": "var:preset|color|text"
+			"text": "var:preset|color|body"
 		},
 		"spacing": {
 			"blockGap": "1.5rem",
