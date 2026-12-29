@@ -1,0 +1,81 @@
+/* Estilos del bloque "Estadística por zona" */
+.rp-zonas {
+	padding: 1.5rem;
+	border-radius: 8px;
+	background: #f7f9fc;
+}
+
+.rp-zonas__titulo {
+	margin-top: 0;
+}
+
+/* Mensaje de error */
+.rp-zonas__error {
+	padding: 1rem;
+	border-left: 4px solid #b3261e;
+	background: #fdecea;
+	color: #5f1410;
+}
+
+/* Leyenda */
+.rp-zonas__leyenda ul {
+	list-style: none;
+	padding: 0;
+}
+
+.rp-leyenda {
+	padding-left: 1.5rem;
+	margin-bottom: 0.4rem;
+	position: relative;
+}
+
+.rp-leyenda::before {
+	content: "";
+	position: absolute;
+	left: 0;
+	top: 0.3rem;
+	width: 1rem;
+	height: 1rem;
+	border-radius: 50%;
+}
+
+.rp-leyenda--alta::before { background: #1b7f3b; }
+.rp-leyenda--media::before { background: #c77700; }
+.rp-leyenda--baja::before { background: #6b7280; }
+
+/* Tarjetas: se colocan solas en columnas según el ancho de pantalla */
+.rp-zonas__tarjetas {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+	gap: 1rem;
+	margin: 1rem 0;
+}
+
+.rp-tarjeta {
+	padding: 1rem;
+	border-radius: 8px;
+	background: #ffffff;
+	border-top: 6px solid #6b7280;
+	box-shadow: 0 1px 3px rgba(0, 0, 0, 0.15);
+}
+
+.rp-tarjeta--alta { border-top-color: #1b7f3b; }
+.rp-tarjeta--media { border-top-color: #c77700; }
+.rp-tarjeta--baja { border-top-color: #6b7280; }
+
+.rp-tarjeta__zona {
+	margin: 0 0 0.3rem;
+}
+
+.rp-tarjeta__nivel {
+	margin: 0 0 0.5rem;
+	font-weight: bold;
+}
+
+.rp-tarjeta__dato {
+	margin: 0.2rem 0;
+}
+
+.rp-zonas__total {
+	font-weight: bold;
+}

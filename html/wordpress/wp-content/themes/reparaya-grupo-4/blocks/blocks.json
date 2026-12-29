@@ -1,0 +1,15 @@
+{
+    "genesis-custom-blocks/estadistica-por-zona": {
+        "name": "estadistica-por-zona",
+        "title": "Estadística por zona",
+        "excluded": ["post"],
+        "icon": "public",
+        "category": {
+            "icon": null,
+            "slug": "widgets",
+            "title": "Widgets"
+        },
+        "keywords": ["zonas", "estadisticas", "reparaya"],
+        "fields": {}
+    }
+}
