@@ -88,6 +88,7 @@
 			]
 		},
 		"spacing": {
+			"defaultSpacingSizes": false,
 			"units": [
 				"%",
 				"px",
@@ -125,6 +126,7 @@
 			]
 		},
 		"typography": {
+			"defaultFontSizes": false,
 			"fontFamilies": [
 				{
 					"fontFamily": "'Montserrat', Arial, sans-serif",

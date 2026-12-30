@@ -203,3 +203,8 @@ footer.wp-block-template-part {
 .wp-site-blocks > * {
     margin-block-start: 0;
 }
+
+/* Las palabras muy largas se parten en vez de ensanchar la tarjeta en el móvil */
+body {
+    overflow-wrap: anywhere;
+}
