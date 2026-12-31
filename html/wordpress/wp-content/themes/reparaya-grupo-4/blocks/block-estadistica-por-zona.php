@@ -30,10 +30,14 @@ if ( is_wp_error( $respuesta ) ) {
 	} else {
 		// 3. Solo guardamos las zonas que traen los tres campos con el tipo correcto
 		foreach ( $json['data'] as $item ) {
-			if ( isset( $item['zona'], $item['servicios_realizados'], $item['porcentaje_total'] )
+			if ( is_array( $item )
+				&& isset( $item['zona'], $item['servicios_realizados'], $item['porcentaje_total'] )
 				&& is_string( $item['zona'] )
+				&& trim( $item['zona'] ) !== ''
 				&& is_numeric( $item['servicios_realizados'] )
-				&& is_numeric( $item['porcentaje_total'] ) ) {
+				&& is_numeric( $item['porcentaje_total'] )
+				&& (int) $item['servicios_realizados'] >= 0
+				&& (float) $item['porcentaje_total'] >= 0 ) {
 				$zonas[] = array(
 					'zona'       => $item['zona'],
 					'servicios'  => (int) $item['servicios_realizados'],
@@ -42,8 +46,10 @@ if ( is_wp_error( $respuesta ) ) {
 			}
 		}
 
-		if ( empty( $zonas ) ) {
+		if ( empty( $json['data'] ) ) {
 			$error = 'Todavía no hay servicios realizados para mostrar.';
+		} elseif ( empty( $zonas ) ) {
+			$error = 'Los datos recibidos no tienen el formato esperado.';
 		}
 	}
 }
